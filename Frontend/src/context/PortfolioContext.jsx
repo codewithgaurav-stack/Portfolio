@@ -61,6 +61,8 @@ const DEFAULT_CERTIFICATES = [
   },
 ];
 
+const isMongoObjectId = (id) => typeof id === "string" && /^[a-f\d]{24}$/i.test(id);
+
 export const PortfolioProvider = ({ children }) => {
   const [profile, setProfile] = useState(DEFAULT_PROFILE);
   const [projects, setProjects] = useState(DEFAULT_PROJECTS);
@@ -175,7 +177,9 @@ export const PortfolioProvider = ({ children }) => {
   };
 
   const deleteProject = async (id) => {
-    await axiosInstance.delete(`/projects/${id}`);
+    if (isMongoObjectId(id)) {
+      await axiosInstance.delete(`/projects/${id}`);
+    }
     setProjects((prev) => prev.filter((item) => item._id !== id));
   };
 
@@ -193,7 +197,9 @@ export const PortfolioProvider = ({ children }) => {
   };
 
   const deleteSkill = async (id) => {
-    await axiosInstance.delete(`/skills/${id}`);
+    if (isMongoObjectId(id)) {
+      await axiosInstance.delete(`/skills/${id}`);
+    }
     setSkills((prev) => prev.filter((item) => item._id !== id));
   };
 
@@ -213,7 +219,9 @@ export const PortfolioProvider = ({ children }) => {
   };
 
   const deleteCertificate = async (id) => {
-    await axiosInstance.delete(`/certificates/${id}`);
+    if (isMongoObjectId(id)) {
+      await axiosInstance.delete(`/certificates/${id}`);
+    }
     setCertificates((prev) => prev.filter((item) => item._id !== id));
   };
 

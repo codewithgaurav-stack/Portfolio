@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FiCheckCircle, FiTrash2 } from "react-icons/fi";
+import { FiCheckCircle, FiTrash2, FiX } from "react-icons/fi";
 import { usePortfolio } from "../../context/PortfolioContext";
 
 const ManageProfile = () => {
@@ -15,6 +15,9 @@ const ManageProfile = () => {
     email: "",
     github: "",
     linkedin: "",
+    leetcode: "",
+    neetcode: "",
+    striverSheet: "",
   });
 
   const [resumeForm, setResumeForm] = useState({
@@ -37,9 +40,16 @@ const ManageProfile = () => {
         email: profile.email || "",
         github: profile.links?.github || "",
         linkedin: profile.links?.linkedin || "",
+        leetcode: profile.links?.leetcode || "",
+        neetcode: profile.links?.neetcode || "",
+        striverSheet: profile.links?.striverSheet || "",
       });
     }
   }, [profile]);
+
+  const clearField = (field) => {
+    setInfo((prev) => ({ ...prev, [field]: "" }));
+  };
 
   const handleSaveProfile = async (e) => {
     e.preventDefault();
@@ -53,8 +63,12 @@ const ManageProfile = () => {
         avatarUrl: info.avatarUrl.trim(),
         email: info.email.trim(),
         links: {
+          ...(profile?.links || {}),
           github: info.github.trim(),
           linkedin: info.linkedin.trim(),
+          leetcode: info.leetcode.trim(),
+          neetcode: info.neetcode.trim(),
+          striverSheet: info.striverSheet.trim(),
         },
       });
       setMsg("Profile & links updated.");
@@ -80,6 +94,14 @@ const ManageProfile = () => {
       setMsg(err?.response?.data?.message || "Failed to add resume.");
     }
   };
+
+  const linkInputs = [
+    { key: "github", placeholder: "GitHub URL" },
+    { key: "linkedin", placeholder: "LinkedIn URL" },
+    { key: "leetcode", placeholder: "LeetCode URL" },
+    { key: "neetcode", placeholder: "NeetCode URL" },
+    { key: "striverSheet", placeholder: "Striver Sheet URL" },
+  ];
 
   return (
     <div className="space-y-6">
@@ -140,21 +162,33 @@ const ManageProfile = () => {
           />
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <input
-            type="url"
-            value={info.github}
-            onChange={(e) => setInfo({ ...info, github: e.target.value })}
-            placeholder="GitHub URL"
-            className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white"
-          />
-          <input
-            type="url"
-            value={info.linkedin}
-            onChange={(e) => setInfo({ ...info, linkedin: e.target.value })}
-            placeholder="LinkedIn URL"
-            className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white"
-          />
+        <div className="space-y-1">
+          <p className="text-[11px] text-slate-400">
+            DSA &amp; Social Links (leave blank or click × to hide from portfolio)
+          </p>
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            {linkInputs.map(({ key, placeholder }) => (
+              <div key={key} className="relative flex items-center">
+                <input
+                  type="url"
+                  value={info[key]}
+                  onChange={(e) => setInfo({ ...info, [key]: e.target.value })}
+                  placeholder={placeholder}
+                  className="w-full rounded-lg border border-slate-700 bg-slate-900 py-2 pr-8 pl-3 text-xs text-white"
+                />
+                {info[key] && (
+                  <button
+                    type="button"
+                    onClick={() => clearField(key)}
+                    title={`Remove ${placeholder}`}
+                    className="absolute right-2 rounded p-0.5 text-slate-400 hover:bg-slate-800 hover:text-rose-400"
+                  >
+                    <FiX className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
         </div>
 
         <button

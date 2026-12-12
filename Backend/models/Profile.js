@@ -23,6 +23,8 @@ const profileSchema = new mongoose.Schema(
       linkedin: { type: String, trim: true, default: "" },
       twitter: { type: String, trim: true, default: "" },
       leetcode: { type: String, trim: true, default: "" },
+      neetcode: { type: String, trim: true, default: "" },
+      striverSheet: { type: String, trim: true, default: "" },
     },
     resumes: [resumeItemSchema],
   },

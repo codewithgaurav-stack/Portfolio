@@ -9,6 +9,8 @@ import portfolioRoutes from "./routes/portfolioRoutes.js";
 import projectRoutes from "./routes/projectRoutes.js";
 import skillRoutes from "./routes/skillRoutes.js";
 import certificateRoutes from "./routes/certificateRoutes.js";
+import contactRoutes from "./routes/contactRoutes.js";
+import uploadRoutes from "./routes/uploadRoutes.js";
 
 dotenv.config();
 connectDB();
@@ -36,6 +38,8 @@ app.use("/api/portfolio", portfolioRoutes);
 app.use("/api/projects", projectRoutes);
 app.use("/api/skills", skillRoutes);
 app.use("/api/certificates", certificateRoutes);
+app.use("/api/contact", contactRoutes);
+app.use("/api/upload", uploadRoutes);
 
 // 404 Handler
 app.use((req, res) => {

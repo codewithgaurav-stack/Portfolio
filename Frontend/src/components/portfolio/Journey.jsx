@@ -39,22 +39,24 @@ const Journey = () => {
           {MILESTONES.map((item) => (
             <div
               key={item.title}
-              className="rounded-2xl border border-slate-800 bg-slate-900/50 p-5 sm:p-6"
+              className="group interactive-card rounded-2xl border border-slate-800 bg-slate-900/60 p-5 hover:bg-slate-900/90 sm:p-6"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-base font-bold text-white sm:text-lg">
-                  {item.title}
-                </h3>
-                <span className="rounded-full border border-slate-700 bg-slate-800 px-3 py-0.5 text-xs font-medium text-sky-300">
-                  {item.period}
-                </span>
+              <div className="relative z-10">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-base font-bold text-white transition-colors duration-200 group-hover:text-sky-300 sm:text-lg">
+                    {item.title}
+                  </h3>
+                  <span className="rounded-full border border-slate-700 bg-slate-800 px-3 py-0.5 text-xs font-medium text-sky-300 transition duration-200 group-hover:border-sky-500/40">
+                    {item.period}
+                  </span>
+                </div>
+                <p className="mt-1 text-xs font-medium text-slate-400 sm:text-sm">
+                  {item.subtitle}
+                </p>
+                <p className="mt-2.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
+                  {item.detail}
+                </p>
               </div>
-              <p className="mt-1 text-xs font-medium text-slate-400 sm:text-sm">
-                {item.subtitle}
-              </p>
-              <p className="mt-2.5 text-xs leading-relaxed text-slate-300 sm:text-sm">
-                {item.detail}
-              </p>
             </div>
           ))}
         </div>

@@ -39,7 +39,7 @@ const Home = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
+    <div className="min-h-screen text-slate-100">
       <Navbar onOpenAdmin={() => handleOpenAdmin("projects")} />
 
       {error && (
@@ -50,14 +50,26 @@ const Home = () => {
 
       <main>
         <Hero />
-        <Projects
-          onOpenManageProjects={() => handleOpenAdmin("projects")}
-          onEditProject={handleEditProject}
-        />
+
+        <div className="section-depth-alt">
+          <Projects
+            onOpenManageProjects={() => handleOpenAdmin("projects")}
+            onEditProject={handleEditProject}
+          />
+        </div>
+
         <About />
-        <Skills onOpenManageSkills={() => handleOpenAdmin("skills")} />
+
+        <div className="section-depth-alt">
+          <Skills onOpenManageSkills={() => handleOpenAdmin("skills")} />
+        </div>
+
         <Certificates />
-        <Journey />
+
+        <div className="section-depth-alt">
+          <Journey />
+        </div>
+
         <Contact />
       </main>
 

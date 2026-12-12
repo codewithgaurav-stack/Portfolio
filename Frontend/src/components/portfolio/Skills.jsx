@@ -51,31 +51,33 @@ const Skills = ({ onOpenManageSkills }) => {
           {groupedSkills.map((group) => (
             <div
               key={group.category}
-              className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5"
+              className="group interactive-card rounded-2xl border border-slate-800 bg-slate-900/65 p-5 hover:bg-slate-900/90"
             >
-              <h3 className="mb-3.5 text-sm font-semibold uppercase tracking-wider text-slate-200">
-                {group.category}
-              </h3>
+              <div className="relative z-10">
+                <h3 className="mb-3.5 text-sm font-semibold uppercase tracking-wider text-slate-200 transition-colors duration-200 group-hover:text-sky-300">
+                  {group.category}
+                </h3>
 
-              <div className="flex flex-wrap gap-2">
-                {group.items.map((skill) => (
-                  <span
-                    key={skill._id}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-200"
-                  >
-                    {skill.name}
-                    {isAdmin && (
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(skill._id)}
-                        title="Delete skill"
-                        className="text-slate-400 transition hover:text-rose-400"
-                      >
-                        <FiTrash2 className="h-3 w-3" />
-                      </button>
-                    )}
-                  </span>
-                ))}
+                <div className="flex flex-wrap gap-2">
+                  {group.items.map((skill) => (
+                    <span
+                      key={skill._id}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-200 transition duration-200 hover:-translate-y-0.5 hover:border-sky-400/50 hover:bg-slate-800 hover:text-sky-200"
+                    >
+                      {skill.name}
+                      {isAdmin && (
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(skill._id)}
+                          title="Delete skill"
+                          className="text-slate-400 transition hover:text-rose-400"
+                        >
+                          <FiTrash2 className="h-3 w-3" />
+                        </button>
+                      )}
+                    </span>
+                  ))}
+                </div>
               </div>
             </div>
           ))}

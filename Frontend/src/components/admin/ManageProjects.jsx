@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
-import { FiEdit2, FiTrash2, FiX } from "react-icons/fi";
+import { useEffect, useRef, useState } from "react";
+import { FiEdit2, FiTrash2, FiUpload, FiX } from "react-icons/fi";
 import { usePortfolio } from "../../context/PortfolioContext";
+import axiosInstance from "../../api/axiosInstance";
 
 const EMPTY_FORM = {
   title: "",
@@ -19,6 +20,8 @@ const ManageProjects = ({ editingProject, onClearEditingProject }) => {
   const [form, setForm] = useState(EMPTY_FORM);
   const [editingId, setEditingId] = useState(null);
   const [statusMsg, setStatusMsg] = useState("");
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const fileInputRef = useRef(null);
 
   useEffect(() => {
     if (editingProject) {
@@ -61,6 +64,45 @@ const ManageProjects = ({ editingProject, onClearEditingProject }) => {
       order: project.order || 0,
     });
     setStatusMsg("");
+  };
+
+  const openFilePicker = () => {
+    if (!uploadingImage) {
+      fileInputRef.current?.click();
+    }
+  };
+
+  const handleImageFileChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploadingImage(true);
+    setStatusMsg("");
+
+    try {
+      const formData = new FormData();
+      formData.append("image", file);
+
+      const res = await axiosInstance.post("/upload", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
+
+      const uploadedUrl = res.data?.imageUrl || res.data?.url || "";
+
+      if (uploadedUrl) {
+        setForm((prev) => ({ ...prev, imageUrl: uploadedUrl }));
+        setStatusMsg("Screenshot uploaded. Profile photo unchanged.");
+      } else {
+        setStatusMsg("Upload succeeded, but no image URL was returned.");
+      }
+    } catch (err) {
+      setStatusMsg(err?.response?.data?.message || "Screenshot upload failed.");
+    } finally {
+      setUploadingImage(false);
+      e.target.value = "";
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -187,13 +229,35 @@ const ManageProjects = ({ editingProject, onClearEditingProject }) => {
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <input
-            type="url"
-            value={form.imageUrl}
-            onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
-            placeholder="Screenshot / Image URL (optional)"
-            className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none sm:col-span-2"
-          />
+          <div className="flex items-center gap-2 sm:col-span-2">
+            <input
+              type="text"
+              value={form.imageUrl}
+              onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
+              onDoubleClick={openFilePicker}
+              placeholder="Screenshot / Image URL (double-click to choose from PC)"
+              title="Double-click to choose screenshot from PC"
+              className="w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={openFilePicker}
+              disabled={uploadingImage}
+              title="Choose screenshot from PC"
+              className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs text-slate-300 hover:border-sky-500 hover:text-sky-300 disabled:opacity-50"
+            >
+              <FiUpload className="h-3.5 w-3.5" />
+              <span>{uploadingImage ? "..." : "Browse"}</span>
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleImageFileChange}
+              className="hidden"
+            />
+          </div>
+
           <input
             type="number"
             value={form.order}
@@ -202,6 +266,16 @@ const ManageProjects = ({ editingProject, onClearEditingProject }) => {
             className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
           />
         </div>
+
+        {form.imageUrl && (
+          <div className="overflow-hidden rounded-lg border border-slate-800 bg-slate-900/60 p-1.5">
+            <img
+              src={form.imageUrl}
+              alt="Project screenshot preview"
+              className="h-24 w-full rounded object-cover"
+            />
+          </div>
+        )}
 
         <button
           type="submit"
