@@ -1,6 +1,3 @@
-import fs from "fs";
-import path from "path";
-import { fileURLToPath } from "url";
 import express from "express";
 import multer from "multer";
 import {
@@ -12,26 +9,9 @@ import {
 } from "../controllers/portfolioController.js";
 import Profile from "../models/Profile.js";
 import protectAdmin from "../middleware/authMiddleware.js";
+import { uploadBufferToCloudinary } from "../config/cloudinary.js";
 
 const router = express.Router();
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const uploadDir = path.join(__dirname, "..", "uploads");
-
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-}
-
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, uploadDir);
-  },
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
-    cb(null, `avatar-${Date.now()}${ext}`);
-  },
-});
 
 const fileFilter = (req, file, cb) => {
   const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/jpg"];
@@ -43,7 +23,7 @@ const fileFilter = (req, file, cb) => {
 };
 
 const upload = multer({
-  storage,
+  storage: multer.memoryStorage(),
   fileFilter,
   limits: { fileSize: 3 * 1024 * 1024 }, // 3MB limit
 });
@@ -71,8 +51,11 @@ router.post(
         return res.status(400).json({ message: "Please select an image file" });
       }
 
-      const baseUrl = `${req.protocol}://${req.get("host")}`;
-      const avatarUrl = `${baseUrl}/uploads/${req.file.filename}`;
+      const result = await uploadBufferToCloudinary(
+        req.file.buffer,
+        "portfolio/avatar"
+      );
+      const avatarUrl = result.secure_url;
 
       let profile = await Profile.findOne();
       if (!profile) {

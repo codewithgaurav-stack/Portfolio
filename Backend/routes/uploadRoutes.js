@@ -1,25 +1,8 @@
-import fs from "fs";
-import path from "path";
 import express from "express";
 import multer from "multer";
+import { uploadBufferToCloudinary } from "../config/cloudinary.js";
 
 const router = express.Router();
-
-const uploadDir = path.join(process.cwd(), "uploads");
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-}
-
-const storage = multer.diskStorage({
-  destination(req, file, cb) {
-    cb(null, uploadDir);
-  },
-  filename(req, file, cb) {
-    const ext = path.extname(file.originalname || "").toLowerCase();
-    const uniqueName = `project-${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`;
-    cb(null, uniqueName);
-  },
-});
 
 const fileFilter = (req, file, cb) => {
   if (file.mimetype && file.mimetype.startsWith("image/")) {
@@ -30,26 +13,39 @@ const fileFilter = (req, file, cb) => {
 };
 
 const upload = multer({
-  storage,
+  storage: multer.memoryStorage(),
   fileFilter,
   limits: { fileSize: 5 * 1024 * 1024 }, // 5MB limit
 });
 
 router.post("/", (req, res) => {
-  upload.single("image")(req, res, (err) => {
+  upload.single("image")(req, res, async (err) => {
     if (err) {
-      return res.status(400).json({ message: err.message || "Image upload failed." });
+      return res
+        .status(400)
+        .json({ message: err.message || "Image upload failed." });
     }
 
     if (!req.file) {
       return res.status(400).json({ message: "No image file provided." });
     }
 
-    const baseUrl = `${req.protocol}://${req.get("host")}`;
-    const imageUrl = `${baseUrl}/uploads/${req.file.filename}`;
+    try {
+      const result = await uploadBufferToCloudinary(
+        req.file.buffer,
+        "portfolio/projects"
+      );
 
-    return res.status(201).json({ imageUrl });
+      return res.status(201).json({
+        imageUrl: result.secure_url,
+        publicId: result.public_id,
+      });
+    } catch (uploadErr) {
+      return res.status(500).json({
+        message: uploadErr.message || "Cloudinary upload failed.",
+      });
+    }
   });
 });
 
-export default router; 
+export default router;

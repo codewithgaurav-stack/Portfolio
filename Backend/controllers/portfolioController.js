@@ -9,7 +9,8 @@ export const getPortfolioProfile = async (req, res) => {
       profile = await Profile.create({
         name: "Gaurav Kumar",
         roleTitle: "Full-Stack MERN Developer",
-        tagline: "Building practical, clean, and scalable web applications with React, Node.js, and MongoDB.",
+        tagline:
+          "Building practical, clean, and scalable web applications with React, Node.js, and MongoDB.",
         about:
           "Computer Science engineering student focused on full-stack web development and Data Structures & Algorithms in Java. I enjoy building end-to-end applications from clean UI to REST APIs and cloud deployment.",
         email: "",
@@ -18,6 +19,8 @@ export const getPortfolioProfile = async (req, res) => {
           linkedin: "",
           twitter: "",
           leetcode: "",
+          neetcode: "",
+          striverSheet: "",
         },
         resumes: [],
       });
@@ -44,7 +47,11 @@ export const updatePortfolioProfile = async (req, res) => {
       if (avatarUrl !== undefined) profile.avatarUrl = avatarUrl;
       if (email !== undefined) profile.email = email;
       if (links !== undefined) {
-        profile.links = { ...profile.links.toObject(), ...links };
+        const currentLinks =
+          typeof profile.links?.toObject === "function"
+            ? profile.links.toObject()
+            : profile.links || {};
+        profile.links = { ...currentLinks, ...links };
       }
     }
 
